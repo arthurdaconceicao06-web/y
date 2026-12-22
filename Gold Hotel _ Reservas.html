@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold Hotel | Reservas</title>
+<meta name="claude:search" content="Demonstração de sistema de reservas do Gold Hotel, em Santa Inês-MA. O hóspede escolhe datas e quarto e confirma a reserva; a recepção acompanha e altera o status. Visual dourado.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fbfaf7;--card:#fff;--ink:#17202e;--mut:#646b76;--line:#e6dfcd;--gold:#e0c05a;--deep:#846515;--navy:#152036}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1422;--card:#152036;--ink:#f3efe4;--mut:#a7adba;--line:#2c3952;--deep:#e0c05a;--navy:#090f1b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1422;--card:#152036;--ink:#f3efe4;--mut:#a7adba;--line:#2c3952;--deep:#e0c05a;--navy:#090f1b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Marcellus,Georgia,serif;font-weight:400}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:18px 0 30px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:24px;color:var(--gold)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:30px 0 6px}
+button,input,select{font:inherit;color:inherit;border-radius:6px;border:1px solid var(--line);padding:10px 12px;background:var(--card)}
+button{cursor:pointer;font-weight:700}
+.gold{background:var(--gold);border-color:var(--gold);color:#17202e}
+header button{background:transparent;color:#fff;border-color:#56617a}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+input,select{width:100%}
+section{padding:28px 0 0}
+h2{font-size:26px;margin-bottom:12px}
+.room{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
+.room h3{font-size:21px}
+.price{text-align:right;margin-left:auto}
+.price b{font-size:20px;color:var(--deep);display:block}
+.box{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:20px}
+.mut{color:var(--mut)}
+.err{color:#d2463c;font-weight:700;margin-top:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.stat b{display:block;font:30px Marcellus,serif;color:var(--deep)}
+footer{padding:32px 0;font-size:13px}
+a{color:var(--deep)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><span class="logo">♛ Gold Hotel</span><span><button id="tabG">Reservar</button> <button id="tabA">Recepção</button></span></nav>
+<h1>Sua estadia em Santa Inês começa aqui</h1>
+<p>Escolha as datas, o quarto e confirme em poucos passos.</p>
+</div></header>
+
+<main class="wrap">
+<div id="guest">
+<section class="grid">
+<label>Entrada<input type="date" id="in"></label>
+<label>Saída<input type="date" id="out"></label>
+<label>Hóspedes<select id="pax"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+</section>
+<section><h2>Quartos disponíveis</h2><div id="rooms"></div></section>
+<section id="formBox" hidden>
+<form class="box" id="form">
+<h2>Seus dados</h2><p id="sum" style="margin-bottom:14px"></p>
+<div class="grid">
+<label>Nome completo<input id="nome" required></label>
+<label>WhatsApp<input id="tel" type="tel" required minlength="10" placeholder="(98) 90000-0000"></label>
+<label>E-mail<input id="mail" type="email" required></label>
+<label>Pagamento na chegada<select id="pay"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select></label>
+<button class="gold">Confirmar reserva</button>
+</div></form>
+</section>
+<section id="done" hidden></section>
+</div>
+
+<div id="admin" hidden>
+<section class="grid" id="stats"></section>
+<section><h2>Reservas</h2>
+<input id="busca" placeholder="Buscar por nome ou código" aria-label="Buscar reserva">
+<div class="scroll"><table><thead><tr><th>Código</th><th>Hóspede</th><th>Quarto</th><th>Período</th><th>Total</th><th>Status</th></tr></thead><tbody id="list"></tbody></table></div>
+</section>
+</div>
+<footer class="mut">Gold Hotel, Avenida Castelo Branco, 3531, Santa Inês-MA<br>goldhotelreservas@gmail.com · <a href="https://linktr.ee/gold_hotel" target="_blank" rel="noopener">linktr.ee/gold_hotel</a><br>Demonstração: quartos, preços e reservas de exemplo. Os dados ficam só neste navegador.</footer>
+</main>
+
+<script>
+const ZAP=''; // número do hotel com DDI e DDD, ex.: 5598900000000
+const R=[
+{n:'Standard',p:140,c:2,q:8,d:'Cama de casal, ar-condicionado, Wi-Fi e TV. Café da manhã incluso.'},
+{n:'Luxo',p:195,c:3,q:6,d:'Mais espaço, frigobar e mesa de trabalho. Café da manhã incluso.'},
+{n:'Suíte Gold',p:290,c:4,q:2,d:'Sala de estar, cama king e amenidades. Café da manhã incluso.'}];
+const $=i=>document.getElementById(i);
+const iso=d=>{const x=new Date(Date.now()+d*864e5);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const br=s=>s.split('-').reverse().join('/');
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nights=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+let db=[{id:'GH-1001',nome:'Maria Souza (exemplo)',tel:'',r:0,a:iso(0),b:iso(2),t:280,s:'Hospedado'},{id:'GH-1002',nome:'João Lima (exemplo)',tel:'',r:2,a:iso(1),b:iso(4),t:870,s:'Confirmada'}];
+try{db=JSON.parse(localStorage.getItem('gold'))||db}catch(e){}
+const save=()=>{try{localStorage.setItem('gold',JSON.stringify(db))}catch(e){}};
+let sel=null;
+// menor número de quartos livres em qualquer noite do período
+function free(i,a,b){let min=R[i].q;for(let d=new Date(a);d<new Date(b);d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10);min=Math.min(min,R[i].q-db.filter(x=>x.r===i&&!['Cancelada','Finalizada'].includes(x.s)&&x.a<=k&&k<x.b).length)}return min}
+const valid=()=>$('in').value>=iso(0)&&$('out').value>$('in').value;
+function rooms(){
+ sel=null;$('formBox').hidden=$('done').hidden=true;
+ if(!valid()){$('rooms').innerHTML='<p class="err">Escolha uma entrada a partir de hoje e uma saída posterior.</p>';return}
+ const a=$('in').value,b=$('out').value,n=nights(a,b);
+ $('rooms').innerHTML=R.map((r,i)=>{const f=free(i,a,b),small=+$('pax').value>r.c;
+ return `<article class="room"><div><h3>${r.n}</h3><p>${r.d}</p><p class="mut">Até ${r.c} hóspedes. ${f>0?f+' disponíveis':'Esgotado'}</p></div><div class="price"><b>${money(r.p*n)}</b><p class="mut">${n} diária(s) de ${money(r.p)}</p><button class="gold" data-r="${i}" ${f<1||small?'disabled style="opacity:.45"':''}>${small?'Capacidade insuficiente':f<1?'Esgotado':'Selecionar'}</button></div></article>`}).join('');
+}
+$('rooms').onclick=e=>{const t=e.target.dataset.r;if(t===undefined)return;sel=+t;$('done').hidden=true;$('formBox').hidden=false;
+ $('sum').textContent=`${R[sel].n}, de ${br($('in').value)} a ${br($('out').value)}. Total: ${money(R[sel].p*nights($('in').value,$('out').value))}`;
+ $('formBox').scrollIntoView({behavior:'smooth'})};
+$('form').onsubmit=e=>{e.preventDefault();if(sel===null||!valid()||free(sel,$('in').value,$('out').value)<1)return rooms();
+ const x={id:'GH-'+(1001+db.length),nome:$('nome').value.trim(),tel:$('tel').value,mail:$('mail').value,pay:$('pay').value,r:sel,a:$('in').value,b:$('out').value,pax:$('pax').value,t:R[sel].p*nights($('in').value,$('out').value),s:'Confirmada'};
+ db.push(x);save();e.target.reset();rooms();
+ const msg=encodeURIComponent(`Olá, Gold Hotel! Reserva ${x.id}: ${x.nome}, quarto ${R[x.r].n}, de ${br(x.a)} a ${br(x.b)}, ${x.pax} hóspede(s). Total ${money(x.t)} (${x.pay}).`);
+ $('done').innerHTML=`<div class="box"><h2>Reserva confirmada: ${x.id}</h2><p>${esc(x.nome)}, ${R[x.r].n}, de ${br(x.a)} a ${br(x.b)}. Total ${money(x.t)}.</p><p style="margin-top:12px"><a href="https://wa.me/${ZAP}?text=${msg}" target="_blank" rel="noopener">Enviar comprovante pelo WhatsApp</a></p></div>`;
+ $('done').hidden=false;$('done').scrollIntoView({behavior:'smooth'})};
+function admin(){
+ const h=iso(0),on=db.filter(x=>x.s!=='Cancelada'),tot=R.reduce((s,r)=>s+r.q,0),occ=on.filter(x=>x.s!=='Finalizada'&&x.a<=h&&h<x.b).length;
+ $('stats').innerHTML=[['Ocupação hoje',Math.round(occ/tot*100)+'%'],['Entradas hoje',on.filter(x=>x.a===h).length],['Reservas ativas',on.filter(x=>x.s!=='Finalizada').length],['Receita prevista',money(on.reduce((s,x)=>s+x.t,0))]].map(k=>`<div class="box stat">${k[0]}<b>${k[1]}</b></div>`).join('');
+ table()}
+function table(){const q=$('busca').value.toLowerCase();
+ $('list').innerHTML=db.filter(x=>(x.nome+x.id).toLowerCase().includes(q)).reverse().map(x=>`<tr><td>${x.id}</td><td>${esc(x.nome)}<br><span class="mut">${esc(x.tel)}</span></td><td>${R[x.r].n}</td><td>${br(x.a)} a ${br(x.b)}</td><td>${money(x.t)}</td><td><select aria-label="Status de ${x.id}" data-id="${x.id}">${['Confirmada','Hospedado','Finalizada','Cancelada'].map(s=>`<option ${s===x.s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="6">Nenhuma reserva encontrada.</td></tr>'}
+$('list').onchange=e=>{db.find(x=>x.id===e.target.dataset.id).s=e.target.value;save();admin()};
+$('busca').oninput=table;
+const view=a=>{$('guest').hidden=a;$('admin').hidden=!a;a?admin():rooms()};
+$('tabG').onclick=()=>view(false);$('tabA').onclick=()=>view(true);
+$('in').min=iso(0);$('out').min=iso(1);$('in').value=iso(1);$('out').value=iso(3);
+['in','out','pax'].forEach(i=>$(i).onchange=rooms);
+rooms();
+</script>
+</body>
+</html>
